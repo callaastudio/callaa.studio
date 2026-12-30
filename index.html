@@ -323,6 +323,11 @@ const bgm=$('#bgm');bgm.volume=.3;
 ctl={play:()=>bgm.play().catch(()=>{}),togglePlay:()=>bgm.paused?ctl.play():bgm.pause()};
 bgm.onplay=bgm.onpause=()=>$('#disc').classList.toggle('on',!bgm.paused);
 function song(){}
+/* berhenti saat web ditutup atau ditinggalkan; lanjut saat kembali jika tadinya berbunyi */
+let lanjut=false;
+const jeda=()=>{if(!bgm.paused){lanjut=true;bgm.pause()}},kembali=()=>{if(lanjut){lanjut=false;ctl.play()}};
+document.addEventListener('visibilitychange',()=>document.hidden?jeda():kembali());
+addEventListener('pagehide',jeda);addEventListener('pageshow',kembali);
 const close=()=>{$('#dust')?.remove();weather();$('#open').classList.add('out');setTimeout(()=>{$('#open').hidden=true;stop=true},900)};
 $('#skip').onclick=close;$('#enter').onclick=()=>{want=true;ctl&&ctl.play();close();history.replaceState('',document.title,location.pathname);view()};
 $('#pp').onclick=()=>ctl.togglePlay();
