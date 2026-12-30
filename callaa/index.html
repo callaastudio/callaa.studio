@@ -178,7 +178,7 @@ section>h2{--line:6px var(--ac,#4A4F87)}#bayar>h2,#admin>h2{--line:6px #013739}#
 <footer>Copyright © 2026 by Callaa.Studio</footer>
 </main>
 <a id="fab" href="#keranjang" aria-label="Buka keranjang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l3 11h10l3-8H7M9 20h.01M17 20h.01"/></svg><span id="fn">0</span></a>
-<div id="music"><button id="disc" aria-label="Putar atau jeda lagu"></button><button type="button" id="pp" aria-label="Putar atau jeda lagu"><svg class="pl" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="ps" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><div id="player"><div id="sp"></div></div></div>
+<div id="music"><button id="disc" aria-label="Putar atau jeda lagu"></button><button type="button" id="pp" aria-label="Putar atau jeda lagu"><svg class="pl" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="ps" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><audio id="bgm" src="musik.mp3" loop preload="auto"></audio></div>
 <script src="config.js"></script>
 <script>
 const API=window.API_URL||''; // URL diisi di config.js
@@ -317,14 +317,15 @@ $('#tadd').onclick=async()=>{const f=$('#tfile').files[0];if(!f)return $('#tmsg'
 $('#new').onclick=()=>$('#items').insertAdjacentHTML('beforeend',item({id:'p'+Date.now(),name:'',price:0,cost:0,type:'custom',desc:'',img:'',link:''}));
 $('#save').onclick=async()=>{const set={qris:$('#qp').getAttribute('src')||''};for(const k in labels)set[k]=$('#s_'+k).value.trim();const products=[...document.querySelectorAll('fieldset')].map(f=>{const p={id:f.dataset.id};f.querySelectorAll('[data-k]').forEach(i=>p[i.dataset.k]=i.type==='number'?+i.value:i.value.trim());return p});const r=await api('save',{pass,set,products});if(r.error)return $('#ok').textContent=r.error;D={...D,set,products};show();song();$('#ok').textContent='Perubahan disimpan'}}
 
-/* Lagu Spotify */
-const uri=u=>{const m=String(u).match(/(track|playlist|album)[\/:]([A-Za-z0-9]+)/);return m?`spotify:${m[1]}:${m[2]}`:''};
-function song(){const u=uri(D.set.song);if(ctl&&u)ctl.loadUri(u)}
-window.onSpotifyIframeApiReady=async S=>{await ready;S.createController($('#sp'),{uri:uri(D.set.song),height:80},c=>{ctl=c;c.addListener('ready',()=>{c.play()});c.addListener('playback_update',e=>$('#disc').classList.toggle('on',!e.data.isPaused));if(want)c.play()})};
+/* Lagu tetap: musik.mp3 */
+const bgm=$('#bgm');bgm.volume=.3;
+ctl={play:()=>bgm.play().catch(()=>{}),togglePlay:()=>bgm.paused?ctl.play():bgm.pause()};
+bgm.onplay=bgm.onpause=()=>$('#disc').classList.toggle('on',!bgm.paused);
+function song(){}
 const close=()=>{$('#dust')?.remove();weather();$('#open').classList.add('out');setTimeout(()=>{$('#open').hidden=true;stop=true},900)};
 $('#skip').onclick=close;$('#enter').onclick=()=>{want=true;ctl&&ctl.play();close();history.replaceState('',document.title,location.pathname);view()};
-$('#pp').onclick=()=>{$('#player').classList.add('show');ctl&&ctl.togglePlay()};
-$('#disc').onclick=()=>{$('#player').classList.add('show');ctl&&ctl.togglePlay()};
+$('#pp').onclick=()=>ctl.togglePlay();
+$('#disc').onclick=()=>ctl.togglePlay();
 /* Muat data: tampil dulu (dari simpanan terakhir), lalu perbarui dari server dan coba lagi sendiri jika gagal */
 let gotData,seen='',loading=false,fresh=false,retry;
 const ready=new Promise(r=>gotData=r),CACHE='callaaData';
@@ -374,5 +375,4 @@ new MutationObserver(()=>{boldify();addBold()}).observe(document.body,{childList
 start();
 
 </script>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body></html>
